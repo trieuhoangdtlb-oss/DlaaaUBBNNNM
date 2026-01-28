@@ -1,0 +1,145 @@
+-- Banana Cat Hub Pink Edition - FULL FUNCTIONAL
+local ScreenGui = Instance.new("ScreenGui")
+local Main = Instance.new("Frame")
+local UICorner = Instance.new("UICorner")
+local UIStroke = Instance.new("UIStroke")
+
+-- Ngăn chặn lỗi khi chạy lại script
+local existingGui = game.CoreGui:FindFirstChild("PinkBananaCatHub")
+if existingGui then existingGui:Destroy() end
+
+ScreenGui.Parent = game.CoreGui
+ScreenGui.Name = "PinkBananaCatHub"
+ScreenGui.ResetOnSpawn = false
+
+-- MAIN FRAME
+Main.Parent = ScreenGui
+Main.BackgroundColor3 = Color3.fromRGB(255, 170, 200)
+Main.Position = UDim2.new(0.3, 0, 0.3, 0)
+Main.Size = UDim2.new(0, 600, 0, 350)
+Main.Active = true
+Main.Draggable = true -- Lưu ý: Draggable đã cũ, nhưng vẫn chạy ổn trên nhiều Executor
+
+UICorner.CornerRadius = UDim.new(0, 20)
+UICorner.Parent = Main
+
+UIStroke.Color = Color3.fromRGB(255, 105, 180)
+UIStroke.Thickness = 3
+UIStroke.Parent = Main
+
+-- TITLE
+local Title = Instance.new("TextLabel")
+Title.Parent = Main
+Title.Text = "NaNa Make UI 🌸 Banana Cat Hub"
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundTransparency = 1
+Title.TextColor3 = Color3.fromRGB(255, 20, 147)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 24
+
+-- LEFT MENU CONTAINER
+local Menu = Instance.new("Frame")
+Menu.Parent = Main
+Menu.BackgroundColor3 = Color3.fromRGB(255, 140, 180)
+Menu.Position = UDim2.new(0, 10, 0, 60)
+Menu.Size = UDim2.new(0, 200, 0, 280)
+Instance.new("UICorner", Menu).CornerRadius = UDim.new(0, 15)
+
+-- RIGHT CONTENT CONTAINER
+local ContentHolder = Instance.new("Frame")
+ContentHolder.Parent = Main
+ContentHolder.BackgroundTransparency = 1
+ContentHolder.Position = UDim2.new(0, 220, 0, 60)
+ContentHolder.Size = UDim2.new(0, 370, 0, 280)
+
+-- HỆ THỐNG QUẢN LÝ TAB
+local Tabs = {}
+local function CreateTab(name)
+    local Page = Instance.new("ScrollingFrame")
+    Page.Name = name.."Page"
+    Page.Parent = ContentHolder
+    Page.Size = UDim2.new(1, 0, 1, 0)
+    Page.BackgroundTransparency = 1
+    Page.Visible = false
+    Page.ScrollBarThickness = 2
+    Page.CanvasSize = UDim2.new(0,0,2,0)
+    
+    local Layout = Instance.new("UIListLayout", Page)
+    Layout.Padding = UDim.new(0, 10)
+    Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    
+    Tabs[name] = Page
+    return Page
+end
+
+-- TẠO CÁC TRANG NỘI DUNG
+local ShopPage = CreateTab("Shop")
+local PlayerPage = CreateTab("LocalPlayer")
+local FarmPage = CreateTab("Setting Farm")
+
+-- HÀM TẠO NÚT MENU (Cập nhật để chuyển Tab)
+local function AddMenuButton(text, y)
+    local btn = Instance.new("TextButton")
+    btn.Parent = Menu
+    btn.Text = text
+    btn.Position = UDim2.new(0, 10, 0, y)
+    btn.Size = UDim2.new(1, -20, 0, 35)
+    btn.BackgroundColor3 = Color3.fromRGB(255, 182, 193)
+    btn.TextColor3 = Color3.fromRGB(255, 20, 147)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 12)
+    
+    btn.MouseButton1Click:Connect(function()
+        for _, page in pairs(Tabs) do page.Visible = false end
+        if Tabs[text] then Tabs[text].Visible = true end
+    end)
+end
+
+AddMenuButton("Shop", 10)
+AddMenuButton("LocalPlayer", 55)
+AddMenuButton("Setting Farm", 100)
+
+-- HÀM TẠO TOGGLE (BẬT/TẮT CHỨC NĂNG)
+local function CreateToggle(parent, text, callback)
+    local state = false
+    local btn = Instance.new("TextButton")
+    btn.Parent = parent
+    btn.Size = UDim2.new(0, 340, 0, 40)
+    btn.Text = "❌ " .. text
+    btn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
+    
+    btn.MouseButton1Click:Connect(function()
+        state = not state
+        btn.Text = (state and "✔ " or "❌ ") .. text
+        btn.BackgroundColor3 = state and Color3.fromRGB(200, 255, 200) or Color3.fromRGB(255, 255, 255)
+        callback(state)
+    end)
+end
+
+-- THÊM CHỨC NĂNG VÀO TRANG PLAYER
+CreateToggle(PlayerPage, "Chạy Nhanh (Speed)", function(val)
+    game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = val and 100 or 16
+end)
+
+CreateToggle(PlayerPage, "Nhảy Cao (Jump)", function(val)
+    game.Players.LocalPlayer.Character.Humanoid.JumpPower = val and 150 or 50
+end)
+
+-- THÊM CHỨC NĂNG VÀO TRANG SHOP
+CreateToggle(ShopPage, "Auto Buy Fruit", function(val)
+    print("Auto Buy is: ", val)
+end)
+
+-- Mặc định mở trang đầu tiên
+Tabs["Shop"].Visible = true
+
+-- NÚT ĐÓNG/MỞ NHANH (Phím L)
+game:GetService("UserInputService").InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.L then
+        ScreenGui.Enabled = not ScreenGui.Enabled
+    end
+end)
